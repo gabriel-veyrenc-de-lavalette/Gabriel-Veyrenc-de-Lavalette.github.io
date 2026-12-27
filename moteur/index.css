@@ -32,3 +32,8 @@ header a, header button, header a:hover, header button:hover,
 .ink > .ink-ch.wet { color: #456990; }
 .ink-drop path { fill: #456990; }
 :root { --preloader-ink: #456990; }
+
+/* Intro : ne pas couper le bas des lettres */
+@media (min-width:701px), (orientation:landscape){
+ .preloader__word{line-height:1.7}
+}
