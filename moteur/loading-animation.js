@@ -15,12 +15,12 @@
   const EASE = { out: 'cubic-bezier(.16,1,.3,1)', in: 'cubic-bezier(.7,0,.84,0)' };
   const P = { letter: 900, stagger: 60, pause: 350, out: 600, wait: 50 };
   
-  // Settings: override any value with window.LOADING_ANIMATION = { ink: {...}, ring: {...}, close: 1500 }
+  // Settings: override any value with window.LOADING_ANIMATION = { ink: {...}, ring: {...}, close: 2400 }
   const USER = window.LOADING_ANIMATION || {};
   const TEXT = (pre.dataset.text || document.title).trim();
   const INK = { et: .045, dil: .006, blur: .028, st: .26, dt: .35, db: 0, ...USER.ink };
   const RING = { name: (pre.dataset.ring || TEXT + ' · '), kern: -.135, size: 6, radius: 8.5, blur: .028, turn: 9, hold: 1400, ...USER.ring };
-  const CLOSE = USER.close || 1500, OPEN = 450;
+  const CLOSE = USER.close || 2400, OPEN = 1100;
   const desk = matchMedia('(min-width:701px), (orientation:landscape)').matches;
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
   // Safari (and every browser on iPhone/iPad) skips SVG filters on GPU-animated elements.
@@ -171,17 +171,17 @@
 
   // ---------------- Letter zoom: the letters become windows on the site, then grow until it fills the screen ----------------
   function zoom(glyphs, font, fs, color, align, base) {
-    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    const W = innerWidth, H = innerHeight, dpr = Math.min(1.5, devicePixelRatio || 1);
     const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
     cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
     const c = cv.getContext('2d');
     const bg = getComputedStyle(pre.querySelector('.preloader__bg')).backgroundColor;
-    const letters = () => {
+    const letters = c => {
       c.font = font; c.textAlign = align; c.textBaseline = base; c.lineJoin = 'round'; c.lineWidth = fs * .035;
       glyphs.forEach(g => { c.save(); c.translate(g.x, g.y); c.rotate(g.a); c.strokeText(g.t, 0, 0); c.fillText(g.t, 0, 0); c.restore(); });
     };
     // zoom target: the thickest spot of a letter, close to the centre of the screen
-    c.scale(dpr, dpr); c.fillStyle = c.strokeStyle = '#000'; letters();
+    c.scale(dpr, dpr); c.fillStyle = c.strokeStyle = '#000'; letters(c);
     const px = c.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, h = cv.height, dist = new Float32Array(w * h);
     for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (px[i * 4 + 3] > 200) dist[i] = 1 + Math.min(dist[i - 1], dist[i - w]); }
     let best = 0, ax = W / 2, ay = H / 2, ar = fs * .05;
@@ -192,23 +192,32 @@
       if (score > best) { best = score; ax = x / dpr; ay = y / dpr; ar = dist[i] / dpr * .7; }
     }
     const max = Math.hypot(W / 2, H / 2) / ar * 1.1;
+    // colour of the letters, on its own layer so it fades evenly (no darker edges or overlaps)
+    const tint = document.createElement('canvas'); tint.width = cv.width; tint.height = cv.height;
+    const tc = tint.getContext('2d');
+    const smooth = v => { v = Math.min(1, Math.max(0, v)); return v * v * v * (v * (v * 6 - 15) + 10); };
     const draw = (open, p) => {
-      const q = p * p * (3 - 2 * p), k = Math.pow(max, q);
+      const q = (1 - Math.cos(Math.PI * p)) / 2, k = Math.pow(max, q);
+      const place = x => { x.setTransform(dpr, 0, 0, dpr, 0, 0); x.translate(ax + (W / 2 - ax) * q, ay + (H / 2 - ay) * q); x.scale(k, k); x.translate(-ax, -ay); };
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
       c.fillStyle = bg; c.fillRect(0, 0, W, H);
-      c.translate(ax + (W / 2 - ax) * q, ay + (H / 2 - ay) * q); c.scale(k, k); c.translate(-ax, -ay);
-      c.globalCompositeOperation = 'destination-out'; c.fillStyle = c.strokeStyle = '#000'; letters();
-      if (open < 1) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - open; c.fillStyle = c.strokeStyle = color; letters(); }
-      cv.style.opacity = p < .9 ? 1 : (1 - p) / .1;
+      place(c); c.globalCompositeOperation = 'destination-out'; c.fillStyle = c.strokeStyle = '#000'; letters(c);
+      const a = 1 - smooth(open);
+      if (a > .003) {
+        tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, tint.width, tint.height);
+        place(tc); tc.fillStyle = tc.strokeStyle = color; letters(tc);
+        c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = a; c.drawImage(tint, 0, 0);
+      }
+      cv.style.opacity = 1 - smooth((p - .45) / .55);
     };
     draw(0, 0);
     pre.append(cv);
     pre.querySelector('.preloader__bg').style.display = pre.querySelector('.preloader__stage').style.display = 'none';
     const start = performance.now();
     const tick = now => {
-      const t = now - start, p = Math.min(1, Math.max(0, t - OPEN) / CLOSE);
+      const t = now - start, p = Math.min(1, Math.max(0, t - 250) / CLOSE);
       draw(Math.min(1, t / OPEN), p);
-      if (p > .7) root.classList.add('pl-reveal');
+      if (p > .55) root.classList.add('pl-reveal');
       if (p < 1) requestAnimationFrame(tick); else setTimeout(finish, 600);
     };
     requestAnimationFrame(tick);
