@@ -23,8 +23,9 @@ const SITE = {
     'LANGUES',
     'Anglais : niveau C1 | Espagnol : niveau A2 | Italien : niveau A1.'
   ],
-  mentions: [
-    'Éditeur du site : Gabriel Veyrenc de Lavalette.'
+    mentions: [
+    'Éditeur du site : Gabriel Veyrenc de Lavalette.',
+    'Hébergeur : GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.'
   ],
   projets: [
     {
