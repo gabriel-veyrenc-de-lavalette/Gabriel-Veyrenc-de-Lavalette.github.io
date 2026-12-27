@@ -1,7 +1,7 @@
 // Le seul fichier à modifier. Gardez les guillemets et les virgules.
 const SITE = {
   nom: 'Gabriel Veyrenc de Lavalette',
-  email: 'gabrieldelavalette69@gmail.com',
+  email: 'gabrielveyrencdelavalette@gmail.com',
   photo: 'images/IMG_6235.JPG',
   presentation: [
     'Actuellement en troisième année d’architecture à l’École Nationale Supérieure d’Architecture de Saint-Étienne (ENSASE), l’observation fine des territoires constitue le socle de ma démarche : décrypter les dynamiques sociales, économiques et écologiques d’un site est le préalable indispensable à toute esquisse.',
