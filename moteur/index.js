@@ -1,4 +1,3 @@
-
 const D=SITE.projets.map(p=>[p.image,p.affiche||p.image]),N=D.length,main=document.querySelector('main'),nav=document.querySelector('nav'),corners=document.querySelector('.corners');
 const mobile=matchMedia('(max-width:700px) and (orientation:portrait)'),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const mod=(a,n)=>((a%n)+n)%n;
@@ -12,14 +11,9 @@ const mark=(c,i,v)=>{cards.forEach(x=>x.classList.toggle('on',x===c));dots.forEa
 
 cards.forEach(c=>c.remove());
 // Placement libre : positions, tailles et ordre tirés au hasard à chaque visite, sur un plan qui boucle.
-// Formes des vignettes. Supprimez une ligne de LIBRES pour retirer une forme.
-const LIBRES=[
- 'polygon(2% 0,100% 2%,97% 100%,0 96%)',                                // quadrilatère
- 'polygon(50% 0,100% 12%,96% 100%,4% 98%,0 14%)',                       // pentagone
- 'polygon(14% 0,86% 1%,100% 16%,97% 90%,84% 100%,9% 97%,0 82%,2% 10%)'  // forme libre
-];
+// Formes des vignettes : uniquement rond, carré et rectangle.
 const css=document.createElement('style');
-css.textContent='.card.decoupe .poster{left:16%;top:16%;width:68%;height:68%}header #mail{text-transform:none}@media(max-width:700px) and (orientation:portrait){main{inset:84px 0 30px}}';
+css.textContent='.card .poster{left:15%;top:15%;width:70%;height:70%;object-fit:cover}.card.rond .poster{clip-path:circle(0);border-radius:50%}.card.rond.on .poster{clip-path:circle(50%)}header #mail{text-transform:none}@media(max-width:700px) and (orientation:portrait){main{inset:84px 0 30px}}';
 document.head.append(css);
 const auHasard=l=>l[Math.floor(Math.random()*l.length)];
 const ESPACE=.3; // 0.5 = plus serré, 2 = plus aéré
@@ -39,13 +33,10 @@ function size(){
    if(enLargeur){couper(gx,gy,gw*t,gh);couper(gx+gw*t,gy,gw*(1-t),gh)}
    else{couper(gx,gy,gw,gh*t);couper(gx,gy+gh*t,gw,gh*(1-t))}
    return}
-  let w=gw-marge,h=gh-marge,decoupe;
+  let w=gw-marge,h=gh-marge,rond=false;
   const r=w/h;
-  if(r>.75&&r<1.33){ // case presque carrée : rond, carré ou forme libre
-   decoupe=auHasard(['circle(50%)','none','none',...LIBRES]);
-   if(decoupe!==LIBRES[0]&&decoupe!==LIBRES[1]&&decoupe!==LIBRES[2])w=h=Math.min(w,h)}
-  else decoupe=auHasard(['none','none','none',...LIBRES]);
-  poses.push({x:gx+gw/2+(Math.random()-.5)*(gw-marge-w),y:gy+gh/2+(Math.random()-.5)*(gh-marge-h),w,h,decoupe})
+  if(r>.7&&r<1.43){w=h=Math.min(w,h);rond=Math.random()<.5} // case presque carrée : rond ou carré ; sinon rectangle
+  poses.push({x:gx+gw/2+(Math.random()-.5)*(gw-marge-w),y:gy+gh/2+(Math.random()-.5)*(gh-marge-h),w,h,rond})
  })(0,0,W,H);
  // Chaque emplacement reçoit un projet, le plus loin possible de ses doubles.
  const compte=Array(N).fill(0);
@@ -55,7 +46,7 @@ function size(){
    let proche=W+H;poses.slice(0,k).forEach(q=>{if(q.i===i)proche=Math.min(proche,Math.hypot(boucle(p.x-q.x,W),boucle(p.y-q.y,H)))});
    const s=proche-compte[i]*cw*.6+Math.random()*cw*.4;if(s>score){score=s;best=i}}
   p.i=best;compte[best]++;
-  p.el=cards[best].cloneNode(true);p.el.classList.remove('on');p.el.style.cssText=`--w:${p.w}px;--h:${p.h}px;clip-path:${p.decoupe}`;p.el.classList.toggle('decoupe',p.decoupe!=='none');main.append(p.el)});
+  p.el=cards[best].cloneNode(true);p.el.classList.remove('on');p.el.style.cssText=`--w:${p.w}px;--h:${p.h}px;clip-path:${p.rond?'circle(50%)':'none'}`;p.el.classList.toggle('rond',p.rond);main.append(p.el)});
  // La première vue est centrée sur une vignette.
  x=tx=poses[0].x;y=ty=poses[0].y}
 size();addEventListener('resize',()=>{if(vu!==innerWidth+'/'+mobile.matches)size()});
