@@ -2,7 +2,7 @@
 const SITE = {
   nom: 'Gabriel Veyrenc de Lavalette',
   email: 'gabrieldelavalette69@gmail.com',
-  photo: 'images/IMG_6235.jpg',
+  photo: 'images/IMG_6235.JPG',
   presentation: [
     'Actuellement en troisième année d’architecture à l’École Nationale Supérieure d’Architecture de Saint-Étienne (ENSASE), l’observation fine des territoires constitue le socle de ma démarche : décrypter les dynamiques sociales, économiques et écologiques d’un site est le préalable indispensable à toute esquisse.',
     'C’est la volonté d’incarner ce diagnostic dans le réel qui m’a orienté vers l’architecture. Refusant l’imposition de gestes autonomes, je recherche la réponse spatiale et matérielle la plus juste face au contexte. Ma pratique s’épanouit dans la reconversion de l’existant et le réemploi, convaincu qu’une matérialité modeste prend toute sa valeur lorsqu’elle s’articule avec les habitants. Au-delà du chantier, j’envisage l’acte de bâtir comme un laboratoire social, un vecteur de concertation citoyenne et un terrain d’engagement collectif.'
