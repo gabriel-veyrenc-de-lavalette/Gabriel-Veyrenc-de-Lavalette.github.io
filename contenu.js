@@ -64,7 +64,7 @@ const SITE = {
         'Livrée en 2019 par l’Atelier du Rouget, la Halle de Mandailles-Saint-Julien constitue un point de rassemblement central pour ce village du Cantal. Pensée dans le cadre d’un projet d’aménagement communal global, elle héberge une programmation variée : marchés locaux, étapes de courses sportives ou rendez-vous culturels.',
         'Récompensé par le Grand Prix d’Architecture (2020) et le Prix régional de la construction bois (2021), l’Atelier du Rouget réinterprète ici la grange-table traditionnelle. La halle, posée perpendiculairement au dénivelé, repose sur une charpente régulière. Son toit en acier Corten évoque le métal oxydé des toitures vernaculaires, concrétisant un travail d’artisanat exigeant.'
       ],
-      image: 'images/Groupe6.jpg',
+      image: 'images/Groupe7.jpg',
       images: [
         'images/Groupe.jpg',
         'images/Groupe2.jpg',
@@ -77,7 +77,7 @@ const SITE = {
         'images/Groupe9.jpg',
         'images/Groupe10.jpg'
       ],
-      affiche: 'images/Groupe7.jpg',
+      affiche: 'images/Groupe6.jpg',
       lien: ''
     },
     {
