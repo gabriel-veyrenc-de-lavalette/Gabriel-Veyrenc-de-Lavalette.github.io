@@ -1,0 +1,34 @@
+@font-face{font-family:Heros;font-weight:400;src:url(fonts/heros-regular.woff)}@font-face{font-family:Heros;font-weight:700;src:url(fonts/heros-bold.woff)}
+*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#fff;color:#777;font:16px/1.35 "Helvetica Neue",Heros,Arial,sans-serif;letter-spacing:-.01em}
+main{position:fixed;inset:0;touch-action:none;user-select:none;cursor:grab}main.drag{cursor:grabbing}
+.card{position:absolute;left:50%;top:50%;width:var(--w);height:var(--h);overflow:hidden;background:#eee}
+.card img{position:absolute;pointer-events:none}.photo{width:100%;height:100%;object-fit:cover}
+.card:after{content:"";position:absolute;inset:0;background:#000;opacity:0;transition:opacity .32s}
+.poster{z-index:1;left:10%;top:15%;width:80%;height:70%;object-fit:contain;clip-path:inset(50%);transform:scale(1.1);transition:clip-path .533s cubic-bezier(.45,0,.2,1),transform .533s cubic-bezier(.45,0,.2,1)}
+.card.on:after{opacity:.58}.card.on .poster{clip-path:inset(0);transform:none}
+.corners{position:fixed;inset:12% 1.59%;pointer-events:none}.corners i{position:absolute;width:10px;height:10px;border:solid #888;border-width:1px 0 0 1px}.corners i:nth-child(2){right:0;transform:rotate(90deg)}.corners i:nth-child(3){bottom:0;transform:rotate(-90deg)}.corners i:nth-child(4){right:0;bottom:0;transform:rotate(180deg)}
+nav{position:fixed;bottom:1.45vh;left:50%;transform:translateX(-50%);display:flex;z-index:99;touch-action:none}
+nav button{width:19px;height:24px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+nav button:after{content:"";width:4px;height:8px;border-radius:9px;background:#dadada;transition:.24s}nav button:hover:after{background:#777}nav button[aria-current=true]:after{width:8px;background:#111}
+@media(max-width:700px) and (orientation:portrait){.corners{display:none}nav{left:auto;right:1.5%;bottom:auto;top:50%;transform:translateY(-50%);flex-direction:column}nav button{width:22px;height:20px}nav button:after{width:8px;height:4px}nav button[aria-current=true]:after{height:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+header{position:fixed;top:1.5vh;left:1.59vw;right:1.59vw;display:flex;justify-content:space-between;gap:12px;z-index:100;font-size:14px}
+header a,header button{font:inherit;color:#777;background:none;border:0;padding:0;text-decoration:none;text-transform:uppercase;cursor:pointer}header a:hover,header button:hover{color:#111}header span{display:flex;gap:1.2em}
+.panel{position:fixed;inset:0;z-index:99;background:#fff;color:#111;overflow:auto;padding:72px 16px;display:none}.panel.open{display:block}.panel>div{max-width:34rem;margin:auto}
+.panel li{list-style:none;border-bottom:1px solid #ddd;padding:8px 0;cursor:pointer}.panel ul{padding:0}
+main{inset:14% 3%;overflow:hidden}@media(max-width:700px) and (orientation:portrait){main{inset:0}nav{background:#fff;border-radius:12px;padding:6px 0}}
+:root{--preloader-bg:#fff;--preloader-ink:#111;--preloader-font:"Helvetica Neue",Heros,Arial,sans-serif}
+.preloader{z-index:999}
+.preloader__word{font-size:min(6.5vw,120px)}
+footer{position:fixed;left:1.59vw;bottom:1.45vh;z-index:100;font-size:12px}
+@media(max-width:700px) and (orientation:portrait){header{flex-wrap:wrap}header b{width:100%}}
+@media(max-width:700px) and (orientation:portrait){header{top:0;left:0;right:0;padding:1.5vh 1.59vw;background:#fff}main{inset:64px 0 30px}footer{left:0;right:0;bottom:0;height:30px;padding:6px 1.59vw;background:#fff}}
+
+/* Couleur du texte */
+body, .panel,
+header a, header button, header a:hover, header button:hover,
+#fiche a { color: #456990; }
+.ink > .ink-ch.wet { color: #456990; }
+.ink-drop path { fill: #456990; }
+:root { --preloader-ink: #456990; }
