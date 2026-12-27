@@ -3,9 +3,9 @@
  * MIT License. Please credit the creator in your legal pages with a link to https://alessiolavigna.com
  *
  * Desktop: the word rises letter by letter into masks with liquid ink that also merges with the mask
- *          edges (necks, bumps, pull), does a second round, then a circle closes to the centre and cuts
- *          the screen and the word away, with ink necks on the circle edge.
- * Phones:  the text sits on a small rotating circle, then the same circle closes.
+ *          edges (necks, bumps, pull), does a second round, then the letters open onto the site
+ *          and zoom until it fills the screen.
+ * Phones:  the text sits on a small rotating circle, then the letters of the circle zoom the same way.
  * Shown once per session; add ?intro to replay it, ?nointro to skip it.
  */
 (() => {
@@ -15,15 +15,14 @@
   const EASE = { out: 'cubic-bezier(.16,1,.3,1)', in: 'cubic-bezier(.7,0,.84,0)' };
   const P = { letter: 900, stagger: 60, pause: 350, out: 600, wait: 50 };
   
-  // Settings: override any value with window.LOADING_ANIMATION = { ink: {...}, ring: {...}, close: 760 }
+  // Settings: override any value with window.LOADING_ANIMATION = { ink: {...}, ring: {...}, close: 1500 }
   const USER = window.LOADING_ANIMATION || {};
   const TEXT = (pre.dataset.text || document.title).trim();
   const INK = { et: .045, dil: .006, blur: .028, st: .26, dt: .35, db: 0, ...USER.ink };
   const RING = { name: (pre.dataset.ring || TEXT + ' · '), kern: -.135, size: 6, radius: 8.5, blur: .028, turn: 9, hold: 1400, ...USER.ring };
-  const CLOSE = USER.close || 760;
+  const CLOSE = USER.close || 1500, OPEN = 450;
   const desk = matchMedia('(min-width:701px), (orientation:landscape)').matches;
   const loaded = document.readyState === 'complete' ? Promise.resolve() : new Promise(r => addEventListener('load', r, { once: true }));
-  const rAt = (R0, p) => R0 * Math.pow(1 - p, 3);
   // Safari (and every browser on iPhone/iPad) skips SVG filters on GPU-animated elements.
   // There letters move with "top" and the rotation is written every frame: no GPU layers,
   // so the ink filter works.
@@ -104,53 +103,17 @@
     };
     chars.forEach((ch, i) => { bump(ch, i * P.stagger); bump(ch, second + i * P.stagger + P.out); });
 
-    // 3. Closing circle with ink necks, without lag: frames (letters + a ring on the edge) are baked
-    //    during the second round; the close only shows the ready images.
-    const K = 40, frames = [];
-    let geo = null, idx = 0, running = false;
-    const setup = () => {
-      const W = innerWidth, Hh = innerHeight, cs = getComputedStyle(word);
-      const band = word.getBoundingClientRect(), m = Math.round(fs * .35);
-      const box = { x: Math.floor(band.left - m), y: Math.floor(band.top - m), w: Math.ceil(band.width + 2 * m), h: Math.ceil(band.height + 2 * m) };
-      const glyphs = [...word.querySelectorAll('.pl-s')].map(el => { const r = el.getBoundingClientRect(); return { t: el.textContent, x: r.left - box.x, top: r.top - box.y, h: r.height }; });
-      const f = document.getElementById('pl-bake');
-      f.querySelector('feGaussianBlur').setAttribute('stdDeviation', (fs * INK.blur).toFixed(2));
-      const src = document.createElement('canvas'); src.width = box.w; src.height = box.h;
-      geo = { cx: W / 2, cy: Hh / 2, R0: Math.hypot(W / 2, Hh / 2), box, glyphs, src, ok: !WK && 'filter' in src.getContext('2d'),
-        font: `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`, ring: INK.et * fs, gap: (1.25 * INK.blur + INK.dil * 3 + .01) * fs };
-    };
-    const bakeOne = () => {
-      const g = geo, r = rAt(g.R0, idx / K), sx = g.src.getContext('2d');
-      sx.clearRect(0, 0, g.box.w, g.box.h);
-      sx.fillStyle = sx.strokeStyle = getComputedStyle(word).color;
-      sx.font = g.font; sx.textAlign = 'left'; sx.textBaseline = 'alphabetic';
-      const mm = sx.measureText('A'), asc = mm.fontBoundingBoxAscent, des = mm.fontBoundingBoxDescent;
-      g.glyphs.forEach(gl => sx.fillText(gl.t, gl.x, gl.top + (gl.h - asc - des) / 2 + asc));
-      sx.lineWidth = g.ring; sx.beginPath();
-      sx.arc(g.cx - g.box.x, g.cy - g.box.y, r + g.gap + g.ring / 2, 0, Math.PI * 2); sx.stroke();
-      const cv = document.createElement('canvas'); cv.width = g.box.w; cv.height = g.box.h;
-      const c = cv.getContext('2d'); c.filter = 'url(#pl-bake)'; c.drawImage(g.src, 0, 0);
-      frames[idx++] = cv;
-    };
-    const bakeLoop = () => { if (!running) return; for (let k = 0; k < 2 && idx <= K; k++) bakeOne(); if (idx <= K) requestAnimationFrame(bakeLoop); };
-    setTimeout(() => { setup(); running = true; if (geo.ok) requestAnimationFrame(bakeLoop); }, second);
-
-    const curtainAt = second + (n - 1) * P.stagger + loop + P.wait;
-    Promise.all([loaded, new Promise(r => setTimeout(r, curtainAt))]).then(() => {
-      if (!geo) setup();
-      if (geo.ok) while (idx <= K) bakeOne();
-      running = false;
-      const g = geo;
-      let vx = null;
-      if (g.ok) {
-        const view = document.createElement('canvas'); view.width = g.box.w; view.height = g.box.h;
-        view.style.cssText = `position:absolute;left:${g.box.x}px;top:${g.box.y}px;width:${g.box.w}px;height:${g.box.h}px;pointer-events:none`;
-        pre.append(view); vx = view.getContext('2d');
-      }
-      const draw = p => { if (!vx) return; vx.clearRect(0, 0, g.box.w, g.box.h); vx.drawImage(frames[Math.min(K, Math.round(p * K))], 0, 0); };
-      draw(0);
-      if (vx) word.style.visibility = 'hidden';
-      close(g.cx, g.cy, g.R0, draw);
+    // 3. the letters open onto the site and zoom
+    const fin = second + (n - 1) * P.stagger + loop + P.wait;
+    Promise.all([loaded, new Promise(r => setTimeout(r, fin))]).then(() => {
+      const cs = getComputedStyle(word), font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      const c = document.createElement('canvas').getContext('2d'); c.font = font;
+      const mm = c.measureText('A'), asc = mm.fontBoundingBoxAscent, des = mm.fontBoundingBoxDescent;
+      const glyphs = [...word.querySelectorAll('.pl-s')].map(el => {
+        const r = el.getBoundingClientRect();
+        return { t: el.textContent, x: r.left, y: r.top + (r.height - asc - des) / 2 + asc, a: 0 };
+      });
+      zoom(glyphs, font, fs, cs.color, 'left', 'alphabetic');
     });
   }
 
@@ -193,20 +156,62 @@
     els.forEach((el, i) => el.animate([ty(1.15, hi), ty(0, hi)],
       { duration: P.letter, delay: i * stagger, easing: EASE.out, fill: 'forwards' }));
     const closeAt = els.length * stagger + P.letter + RING.hold;
-    Promise.all([loaded, new Promise(r => setTimeout(r, closeAt))]).then(() => close(W / 2, Hh / 2, Math.hypot(W / 2, Hh / 2)));
+    Promise.all([loaded, new Promise(r => setTimeout(r, closeAt))]).then(() => {
+      const cs = getComputedStyle(els[0]), font = `${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+      const m = new DOMMatrix(getComputedStyle(ring).transform), turn = Math.atan2(m.b, m.a);
+      const o = wrap.getBoundingClientRect();
+      const glyphs = els.map(el => {
+        const t = new DOMMatrix(el.parentNode.style.transform.replace(/translate\([^)]*\)/, ''));
+        const a = Math.atan2(t.b, t.a) + turn, d = R + fs / 2;
+        return { t: el.textContent, x: o.left + Math.sin(a) * d, y: o.top - Math.cos(a) * d, a };
+      });
+      zoom(glyphs, font, fs, cs.color, 'center', 'middle');
+    });
   }
 
-  // ---------------- Closing circle (760 ms, radius = R0 × (1 − p)³) ----------------
-  function close(cx, cy, R0, draw) {
+  // ---------------- Letter zoom: the letters become windows on the site, then grow until it fills the screen ----------------
+  function zoom(glyphs, font, fs, color, align, base) {
+    const W = innerWidth, H = innerHeight, dpr = Math.min(2, devicePixelRatio || 1);
+    const cv = document.createElement('canvas'); cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.cssText = 'position:absolute;inset:0;width:100%;height:100%';
+    const c = cv.getContext('2d');
+    const bg = getComputedStyle(pre.querySelector('.preloader__bg')).backgroundColor;
+    const letters = () => {
+      c.font = font; c.textAlign = align; c.textBaseline = base; c.lineJoin = 'round'; c.lineWidth = fs * .035;
+      glyphs.forEach(g => { c.save(); c.translate(g.x, g.y); c.rotate(g.a); c.strokeText(g.t, 0, 0); c.fillText(g.t, 0, 0); c.restore(); });
+    };
+    // zoom target: the thickest spot of a letter, close to the centre of the screen
+    c.scale(dpr, dpr); c.fillStyle = c.strokeStyle = '#000'; letters();
+    const px = c.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, h = cv.height, dist = new Float32Array(w * h);
+    for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) { const i = y * w + x; if (px[i * 4 + 3] > 200) dist[i] = 1 + Math.min(dist[i - 1], dist[i - w]); }
+    let best = 0, ax = W / 2, ay = H / 2, ar = fs * .05;
+    for (let y = h - 2; y > 0; y--) for (let x = w - 2; x > 0; x--) {
+      const i = y * w + x; if (!dist[i]) continue;
+      dist[i] = Math.min(dist[i], 1 + dist[i + 1], 1 + dist[i + w]);
+      const score = dist[i] - Math.hypot(x / dpr - W / 2, y / dpr - H / 2) * .01;
+      if (score > best) { best = score; ax = x / dpr; ay = y / dpr; ar = dist[i] / dpr * .7; }
+    }
+    const max = Math.hypot(W / 2, H / 2) / ar * 1.1;
+    const draw = (open, p) => {
+      const q = p * p * (3 - 2 * p), k = Math.pow(max, q);
+      c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1;
+      c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      c.translate(ax + (W / 2 - ax) * q, ay + (H / 2 - ay) * q); c.scale(k, k); c.translate(-ax, -ay);
+      c.globalCompositeOperation = 'destination-out'; c.fillStyle = c.strokeStyle = '#000'; letters();
+      if (open < 1) { c.globalCompositeOperation = 'source-over'; c.globalAlpha = 1 - open; c.fillStyle = c.strokeStyle = color; letters(); }
+      cv.style.opacity = p < .9 ? 1 : (1 - p) / .1;
+    };
+    draw(0, 0);
+    pre.append(cv);
+    pre.querySelector('.preloader__bg').style.display = pre.querySelector('.preloader__stage').style.display = 'none';
     const start = performance.now();
     const tick = now => {
-      const p = Math.min(1, (now - start) / CLOSE);
-      pre.style.clipPath = `circle(${rAt(R0, p).toFixed(1)}px at ${cx}px ${cy}px)`;
-      draw?.(p);
-      if (p < 1) requestAnimationFrame(tick); else finish();
+      const t = now - start, p = Math.min(1, Math.max(0, t - OPEN) / CLOSE);
+      draw(Math.min(1, t / OPEN), p);
+      if (p > .7) root.classList.add('pl-reveal');
+      if (p < 1) requestAnimationFrame(tick); else setTimeout(finish, 600);
     };
-    tick(start);
-    setTimeout(() => root.classList.add('pl-reveal'), CLOSE * .3);
+    requestAnimationFrame(tick);
   }
 
   function finish() {
