@@ -42,7 +42,8 @@ const SITE = {
         'images/Plan R+1.jpg',
         'images/Coupe.jpg',
         'images/Photo maquette 2.jpg',
-        'images/Photo maquette 3.jpg'
+        'images/Photo maquette 3.jpg',
+        'images/Photo maquette.jpg'
       ],
       affiche: 'images/Photo maquette 2.jpg',
       lien: ''
