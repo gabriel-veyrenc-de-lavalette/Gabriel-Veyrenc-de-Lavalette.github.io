@@ -76,7 +76,8 @@ const SITE = {
         'images/Groupe7.jpg',
         'images/Groupe8.jpg',
         'images/Groupe9.jpg',
-        'images/Groupe10.jpg'
+        'images/Groupe10.jpg',
+        'images/site photos.jpg'
       ],
       affiche: 'images/Groupe6.jpg',
       lien: ''
